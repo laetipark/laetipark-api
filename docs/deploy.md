@@ -1,77 +1,47 @@
-# LaetiPark API 배포 메모
+# LaetiPark API 배포/운영
 
-## 1. 생성 명령어
+이 문서는 서버 배포와 운영 절차만 다룬다. 공개 API와 chat/llama-server 동작 설명은 `docs/api.md`, 에이전트 작업 하네스는 `docs/workflow.md`를 따른다.
 
-```bash
-npm i -g @nestjs/cli
-nest new laetipark-api --package-manager npm
-cd laetipark-api
-npm i @nestjs/config class-validator class-transformer mysql2 @nestjs/typeorm typeorm dotenv cross-env
-```
+## 1. 배포 전제
 
-이 저장소는 NestJS API 전용 프로젝트다.
+- Ubuntu 서버에 Node.js LTS, npm, PM2, MySQL/MariaDB가 설치되어 있어야 한다.
+- DNS `api.laetipark.me` A record가 API 서버 IP를 가리켜야 한다.
+- Nginx/HTTPS 적용 전까지는 임시로 `3000/tcp` 외부 접근을 허용할 수 있다.
+- Nginx/HTTPS 적용 후에는 외부 `3000/tcp` 공개를 닫고 Nginx가 `127.0.0.1:3000`으로 proxy하도록 전환한다.
 
-## 2. 실행
+## 2. 환경 확인
 
-```bash
-cp .env.example .env
-npm ci
-npm run build
-npm run migration:run
-npm run start:prod
-```
-
-헬스 체크:
+- `.env`는 `.env.example`을 기준으로 준비한다.
+- secret, DB password, API key는 문서나 코드에 기록하지 않는다.
+- MySQL에 `DB_NAME` schema가 존재하는지 확인한다.
+- DB 계정, CORS origin, `PORT`, `LLAMA_BASE_URL`, `LLAMA_MODEL` 값을 확인한다.
+- API 서버에서 다음 명령으로 upstream 연결을 확인한다.
 
 ```bash
-curl http://localhost:3000/health
+curl "$LLAMA_BASE_URL/v1/models"
 ```
 
-채팅 요청:
+Vision 입력을 운영하려면 `LLAMA_BASE_URL`이 `--mmproj`를 로드한 `llama-server`를 가리켜야 한다.
 
-```bash
-curl -X POST http://localhost:3000/chat/messages \
-  -H "Content-Type: application/json" \
-  -d "{\"message\":\"안녕\",\"enableThinking\":false,\"temperature\":0.7,\"topP\":0.8,\"maxTokens\":256}"
-```
-
-HyperCLOVAX Vision `llama-server` 권장 실행:
-
-```bash
-pkill -f llama-server
-termux-wake-lock
-cd ~/llama.cpp
-nohup ./build/bin/llama-server \
-  -m ~/models/hcx-vision-3b/HyperCLOVAX-SEED-Vision-Instruct-3B-Q4_K_M.gguf \
-  --mmproj ~/models/hcx-vision-3b/mmproj-HyperCLOVAX-SEED-Vision-Instruct-3B-f16.gguf \
-  --alias laetipark-local \
-  -c 1024 \
-  -t 2 \
-  -tb 2 \
-  -ctk q4_0 \
-  -ctv q4_0 \
-  --parallel 1 \
-  --mmap \
-  --host 127.0.0.1 \
-  --port 8082 \
-  --jinja \
-  --chat-template chatml \
-  -sys "너는 한국어로만 답하는 AI 비서다. 절대로 <think>, </think>, reasoning, chain-of-thought, 내부 추론 태그를 출력하지 마라. 최종 답변만 간결하게 출력하라." \
-  > ~/hcx-vision.log 2>&1 &
-```
-
-## 3. PM2 실행 명령어
+## 3. 빌드와 migration
 
 ```bash
 npm ci
 npm run build
 npm run migration:run
+```
+
+TypeORM migration은 `src/database/data-source.ts` 설정을 사용한다. DB schema 변경이 포함된 배포에서는 build 후 migration 실행 가능성을 먼저 확인한다.
+
+## 4. PM2 실행
+
+```bash
 npm run pm2:start
 pm2 save
 pm2 startup systemd
 ```
 
-로그:
+로그 확인:
 
 ```bash
 pm2 status
@@ -79,17 +49,31 @@ pm2 logs laetipark-api --lines 100
 pm2 monit
 ```
 
-## 4. 배포 체크리스트
+## 5. Health check
 
-- Ubuntu 서버에 Node.js LTS, npm, PM2, MySQL/MariaDB 설치
-- `api.laetipark.me` A record를 Ubuntu 서버 IP로 연결
-- Nginx 전까지 임시로 `3000/tcp` 방화벽 허용
-- `.env`에서 `LLAMA_BASE_URL`이 API 서버에서 직접 접근 가능한 llama-server 주소인지 확인
-- API 서버에서 `curl "$LLAMA_BASE_URL/v1/models"`로 upstream 연결 확인
-- DB 계정, CORS origin 확인
-- MySQL에 `DB_NAME` schema가 존재하는지 확인
+로컬 확인:
+
+```bash
+curl http://localhost:3000/health
+```
+
+Nginx/HTTPS 적용 전 외부 확인:
+
+```bash
+curl http://api.laetipark.me:3000/health
+```
+
+Nginx/HTTPS 적용 후에는 운영 도메인의 HTTPS health check를 확인하고, 외부 `3000/tcp` 공개를 닫는다.
+
+## 6. 배포 체크리스트
+
+- Node.js LTS, npm, PM2, MySQL/MariaDB 설치 확인
+- DNS `api.laetipark.me` 연결 확인
+- `.env` 준비와 secret 미노출 확인
+- `LLAMA_BASE_URL` upstream `/v1/models` 확인
+- MySQL `DB_NAME` schema 확인
 - `npm ci && npm run build && npm run migration:run`
 - `npm run pm2:start && pm2 save`
-- `curl http://localhost:3000/health` 확인
-- 외부에서 `http://api.laetipark.me:3000/health` 확인
-- Nginx/HTTPS 적용 후 3000 외부 공개를 닫고 Nginx가 `127.0.0.1:3000`으로 proxy하도록 전환
+- `curl http://localhost:3000/health`
+- 외부 health check 확인
+- Nginx/HTTPS 적용 후 외부 `3000/tcp` 차단
