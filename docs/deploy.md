@@ -35,32 +35,29 @@ curl -X POST http://localhost:3000/chat/messages \
   -d "{\"message\":\"안녕\",\"enableThinking\":false,\"temperature\":0.7,\"topP\":0.8,\"maxTokens\":256}"
 ```
 
-SM-N970 Termux `llama-server` 권장 실행:
+HyperCLOVAX Vision `llama-server` 권장 실행:
 
 ```bash
 pkill -f llama-server
 termux-wake-lock
-nohup ~/llama.cpp/build/bin/llama-server \
-  -hf ggml-org/Qwen3-1.7B-GGUF:Q4_K_M \
+cd ~/llama.cpp
+nohup ./build/bin/llama-server \
+  -m ~/models/hcx-vision-3b/HyperCLOVAX-SEED-Vision-Instruct-3B-Q4_K_M.gguf \
+  --mmproj ~/models/hcx-vision-3b/mmproj-HyperCLOVAX-SEED-Vision-Instruct-3B-f16.gguf \
   --alias laetipark-local \
-  --jinja \
-  --reasoning auto \
-  --reasoning-format deepseek \
-  --host 0.0.0.0 \
-  --port 26421 \
-  --threads 4 \
+  -c 1024 \
+  -t 2 \
+  -tb 2 \
+  -ctk q4_0 \
+  -ctv q4_0 \
   --parallel 1 \
-  --flash-attn on \
-  --cache-type-k q4_0 \
-  --cache-type-v q4_0 \
-  -c 2048 \
-  -n 256 \
-  --temp 0.7 \
-  --top-k 20 \
-  --top-p 0.8 \
-  --min-p 0 \
-  --presence-penalty 1.5 \
-  > ~/qwen.log 2>&1 &
+  --mmap \
+  --host 127.0.0.1 \
+  --port 8082 \
+  --jinja \
+  --chat-template chatml \
+  -sys "너는 한국어로만 답하는 AI 비서다. 절대로 <think>, </think>, reasoning, chain-of-thought, 내부 추론 태그를 출력하지 마라. 최종 답변만 간결하게 출력하라." \
+  > ~/hcx-vision.log 2>&1 &
 ```
 
 ## 3. PM2 실행 명령어

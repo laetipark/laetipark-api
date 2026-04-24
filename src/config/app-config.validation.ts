@@ -73,7 +73,7 @@ export const appConfigValidation = (config: AppEnvironment) => {
     LLAMA_PRESENCE_PENALTY: Number.parseFloat(config.LLAMA_PRESENCE_PENALTY ?? '1.5'),
     LLAMA_REPEAT_PENALTY: Number.parseFloat(config.LLAMA_REPEAT_PENALTY ?? '1'),
     LLAMA_ENABLE_THINKING: parseBoolean(config.LLAMA_ENABLE_THINKING, false),
-    LLAMA_REASONING_FORMAT: config.LLAMA_REASONING_FORMAT?.trim() || 'deepseek',
+    LLAMA_REASONING_FORMAT: config.LLAMA_REASONING_FORMAT?.trim() || undefined,
     LLAMA_API_KEY: config.LLAMA_API_KEY?.trim() || undefined,
     LLAMA_TIMEOUT_MS: Number.parseInt(config.LLAMA_TIMEOUT_MS ?? '120000', 10)
   };

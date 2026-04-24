@@ -56,7 +56,8 @@ curl -X POST http://localhost:3000/chat/messages \
 시스템 프롬프트는 `.env`의 `LLAMA_SYSTEM_PROMPT`로 설정합니다. 이 값은 `llama-server`의 `/v1/chat/completions` 요청에서 대화 컨텍스트 앞에 `role: "system"` 메시지로 추가됩니다.
 
 ```env
-LLAMA_SYSTEM_PROMPT='너는 LaetiPark의 한국어 개인 비서다. 사용자가 한국어로 질문하면 반드시 자연스러운 한국어로 답한다. 사용자가 다른 언어로 답변하라고 명시하면 그 언어로 답한다. 코드, 명령어, 파일 경로, API 필드명은 원문을 유지한다. 답변은 짧고 정확하게 작성하고, 모르는 내용은 추측하지 말고 확인이 필요하다고 말한다. 내부 추론이나 <think> 태그는 출력하지 않는다.'
+LLAMA_BASE_URL=http://127.0.0.1:8082
+LLAMA_SYSTEM_PROMPT='너는 한국어로만 답하는 AI 비서다. 절대로 <think>, </think>, reasoning, chain-of-thought, 내부 추론 태그를 출력하지 마라. 최종 답변만 간결하게 출력하라.'
 LLAMA_MODEL=laetipark-local
 LLAMA_TEMPERATURE=0.7
 LLAMA_TOP_P=0.8
@@ -75,34 +76,31 @@ LLAMA_API_KEY=
 
 DB의 `chat_messages` 테이블에 `role='system'` 메시지가 있으면 직전 user/assistant 1턴과 현재 user 메시지보다 앞쪽에 함께 전달됩니다. 일반 user/assistant 대화는 DB에 전체 저장하지만, `llama-server` 요청에는 직전 1턴만 컨텍스트로 사용합니다.
 
-SM-N970 8GB RAM 기준 기본 모델은 `ggml-org/Qwen3-1.7B-GGUF:Q4_K_M`을 권장합니다. `llama-server`에는 `--alias laetipark-local`을 지정하고, 백엔드는 `LLAMA_MODEL=laetipark-local`로 호출합니다. 안정성이 더 중요하면 fallback으로 `Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M`을 사용할 수 있습니다. 서버는 반복 패턴으로 판단되는 assistant 응답을 DB에 저장하지 않고 502 오류로 반환합니다.
+Vision 입력을 사용하려면 `llama-server` 실행 시 모델 파일과 함께 `--mmproj`를 반드시 지정해야 합니다. `image input is not supported`가 반환되면 실행 중인 서버가 mmproj 없이 올라왔거나, API의 `LLAMA_BASE_URL`이 mmproj를 로드한 서버가 아닌 다른 포트를 보고 있는지 확인합니다. 서버는 반복 패턴으로 판단되는 assistant 응답을 DB에 저장하지 않고 502 오류로 반환합니다.
 
 Termux 실행 예시:
 
 ```bash
 pkill -f llama-server
 termux-wake-lock
-nohup ~/llama.cpp/build/bin/llama-server \
-  -hf ggml-org/Qwen3-1.7B-GGUF:Q4_K_M \
+cd ~/llama.cpp
+nohup ./build/bin/llama-server \
+  -m ~/models/hcx-vision-3b/HyperCLOVAX-SEED-Vision-Instruct-3B-Q4_K_M.gguf \
+  --mmproj ~/models/hcx-vision-3b/mmproj-HyperCLOVAX-SEED-Vision-Instruct-3B-f16.gguf \
   --alias laetipark-local \
-  --jinja \
-  --reasoning auto \
-  --reasoning-format deepseek \
-  --host 0.0.0.0 \
-  --port 26421 \
-  --threads 4 \
+  -c 1024 \
+  -t 2 \
+  -tb 2 \
+  -ctk q4_0 \
+  -ctv q4_0 \
   --parallel 1 \
-  --flash-attn on \
-  --cache-type-k q4_0 \
-  --cache-type-v q4_0 \
-  -c 2048 \
-  -n 256 \
-  --temp 0.7 \
-  --top-k 20 \
-  --top-p 0.8 \
-  --min-p 0 \
-  --presence-penalty 1.5 \
-  > ~/qwen.log 2>&1 &
+  --mmap \
+  --host 127.0.0.1 \
+  --port 8082 \
+  --jinja \
+  --chat-template chatml \
+  -sys "너는 한국어로만 답하는 AI 비서다. 절대로 <think>, </think>, reasoning, chain-of-thought, 내부 추론 태그를 출력하지 마라. 최종 답변만 간결하게 출력하라." \
+  > ~/hcx-vision.log 2>&1 &
 ```
 
 프론트에서 추가로 넘길 수 있는 공개 파라미터는 `enableThinking` 하나입니다. 기본값은 `false`이며, `true`일 때 백엔드는 `chat_template_kwargs.enable_thinking=true`를 `llama-server`에 전달합니다.
