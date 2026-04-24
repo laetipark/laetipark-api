@@ -1,0 +1,4 @@
+interface:
+  display_name: "LaetiPark API Workflow"
+  short_description: "LaetiPark API repo workflow guide"
+  default_prompt: "Use $laetipark-api-workflow when editing or validating the LaetiPark API repo."
