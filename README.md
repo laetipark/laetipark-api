@@ -11,7 +11,7 @@ cd laetipark-api
 npm i @nestjs/config class-validator class-transformer mysql2 @nestjs/typeorm typeorm dotenv cross-env
 ```
 
-현재 저장소는 NestJS API 전용 프로젝트입니다.
+현재 저장소는 NestJS API를 중심으로 하며, `frontend/`에는 API를 로컬에서 확인할 수 있는 React/Vite 채팅 클라이언트가 포함되어 있습니다.
 
 로컬 실행:
 
@@ -21,6 +21,20 @@ npm ci
 npm run build
 npm run migration:run
 npm run start:prod
+```
+
+로컬 채팅 클라이언트 실행:
+
+```bash
+cp frontend/.env.example frontend/.env.development.local
+npm --prefix frontend ci
+npm run frontend:dev
+```
+
+프런트엔드 빌드 확인:
+
+```bash
+npm run frontend:build
 ```
 
 ## 2. 파일별 코드

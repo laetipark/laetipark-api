@@ -1,0 +1,257 @@
+.chatPage {
+  display: flex;
+  min-height: 100vh;
+  align-items: stretch;
+  justify-content: center;
+  padding: 24px;
+  background:
+    linear-gradient(180deg, rgba(114, 134, 211, 0.2) 0%, rgba(255, 255, 255, 0) 42%),
+    transparent;
+}
+
+.chatShell {
+  display: flex;
+  width: min(1180px, 100%);
+  min-height: calc(100vh - 48px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--color-border);
+  padding: 22px 24px;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-sky) 58%, var(--color-primary-soft) 100%);
+  color: #ffffff;
+}
+
+.kicker {
+  margin: 0 0 6px;
+  color: #fff2f2;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  text-shadow: 0 1px 0 rgba(17, 50, 77, 0.12);
+}
+
+.statusBadge {
+  display: flex;
+  min-width: 220px;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--color-text);
+}
+
+.statusBadge span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.statusBadge small {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.online {
+  border-color: #9fd6c8;
+  background: rgba(193, 207, 192, 0.9);
+}
+
+.offline {
+  border-color: #f1bbc3;
+  background: var(--color-danger-soft);
+}
+
+.checking {
+  border-color: var(--color-border);
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 120px 140px auto;
+  gap: 12px;
+  align-items: end;
+  border-bottom: 1px solid var(--color-border);
+  padding: 16px 24px;
+  background: linear-gradient(90deg, rgba(248, 246, 255, 0.96) 0%, rgba(241, 244, 255, 0.96) 100%);
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.field input,
+.composer textarea {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-text);
+  outline: none;
+}
+
+.field input {
+  height: 42px;
+  padding: 0 12px;
+}
+
+.field input:focus,
+.composer textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(25, 111, 99, 0.14);
+}
+
+.messagesPanel {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 246, 255, 0.72) 100%),
+    var(--color-panel-soft);
+}
+
+.errorBox {
+  margin: 0 20px 18px;
+  border: 1px solid #e1aea8;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  border-top: 1px solid var(--color-border);
+  padding: 16px 24px 20px;
+  background: #ffffff;
+}
+
+.composer textarea {
+  min-height: 78px;
+  max-height: 180px;
+  resize: vertical;
+  padding: 12px 14px;
+  line-height: 1.5;
+}
+
+.composerActions {
+  display: flex;
+  width: 112px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-weight: 700;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.primaryButton {
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(114, 134, 211, 0.2);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.secondaryButton {
+  border-color: var(--color-border);
+  background: var(--color-panel-soft);
+  color: var(--color-text);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.54;
+}
+
+@media (max-width: 860px) {
+  .chatPage {
+    padding: 0;
+  }
+
+  .chatShell {
+    min-height: 100vh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .header,
+  .settings,
+  .composer {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .statusBadge {
+    width: 100%;
+  }
+
+  .settings {
+    grid-template-columns: 1fr;
+  }
+
+  .composer {
+    grid-template-columns: 1fr;
+  }
+
+  .composerActions {
+    width: 100%;
+    flex-direction: row;
+  }
+
+  .composerActions button {
+    flex: 1;
+  }
+}

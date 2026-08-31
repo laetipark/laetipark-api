@@ -1,3 +1,8 @@
+#!/usr/bin/env bash
+set -e
+
+cd "$(dirname "$0")"
+
 # npm 모듈 설치
 $(which npm) install
 
