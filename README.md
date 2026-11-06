@@ -1,5 +1,7 @@
 # LaetiPark API
 
+![LaetiPark API — 대화와 이미지 입력을 연결하는 채팅 API](docs/assets/laetipark-api-banner.png)
+
 LaetiPark 서비스의 채팅 API입니다. NestJS 11, TypeORM, MySQL을 사용하며 OpenAI 호환 `llama-server`의 `/v1/chat/completions` endpoint와 연동합니다. `frontend/`에는 API를 로컬에서 확인할 수 있는 React/Vite 채팅 클라이언트가 포함되어 있습니다.
 
 ## 문서 안내
