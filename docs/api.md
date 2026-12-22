@@ -16,6 +16,7 @@
 | Method | Path                                           | 설명                                      |
 | ------ | ---------------------------------------------- | ----------------------------------------- |
 | `GET`  | `/health`                                      | API 프로세스 liveness 확인                |
+| `GET`  | `/blog/posts`                                  | BLEX 공개 글 목록 조회                     |
 | `POST` | `/chat/messages`                               | 대화를 생성하거나 기존 대화에 메시지 전송 |
 | `GET`  | `/chat/conversations/:conversationId/messages` | 저장된 대화 메시지 조회                   |
 | `POST` | `/chat`                                        | 이전 클라이언트 호환용 메시지 전송        |
@@ -35,6 +36,36 @@ curl http://localhost:3000/health
 ```
 
 이 endpoint는 프로세스가 응답하는지만 확인한다. DB query나 `llama-server` 연결은 검사하지 않는다.
+
+## 블로그 글 목록
+
+`GET /blog/posts`는 인증이나 요청 매개변수 없이 [@laetipark의 BLEX 공개 글](https://blex.me/@laetipark/posts)을 원본 목록 순서대로 반환한다.
+
+```bash
+curl http://localhost:3000/blog/posts
+```
+
+응답 예시는 글 한 건만 발췌했다.
+
+```json
+{
+  "posts": [
+    {
+      "title": "구글 SEO(검색엔진 최적화) 개념 정리",
+      "url": "https://blex.me/@laetipark/구글-seo검색엔진-최적화에-대한-정리",
+      "summary": "구글 SEO 작업이 웹을 이용한 서비스에 필요한 이유와 SEO 작업의 요소에 대하여 정리해보았다.",
+      "imageUrl": "https://blex.me/resources/media/images/title/2025/2/19/laetipark/13_ZiPiUYRc.jpg",
+      "publishedAt": "2025-02-19T04:39:03.461Z",
+      "readTime": 7
+    }
+  ]
+}
+```
+
+- `url`과 `imageUrl`은 BLEX의 절대 주소다. 실제 응답에서는 한글 경로가 URL 인코딩된다.
+- `publishedAt`은 UTC 기준 ISO 8601 시각이며 `readTime`은 예상 읽기 시간(분)이다. 이미지나 읽기 시간이 없으면 `null`, 요약이 없으면 빈 문자열을 반환한다. 공개 글이 없으면 `posts`는 빈 배열이다.
+- 서버는 BLEX 공개 목록 HTML의 `#blex-author-page-data` JSON을 읽는다. 동시에 들어온 요청은 한 번의 수집 결과를 공유하며, 전체 목록은 각 API 프로세스의 메모리에 15분간 캐시한다.
+- 전체 수집 시간은 10초, 최대 페이지 수는 20으로 제한한다. 한도를 넘거나 BLEX 요청 또는 응답 검증이 실패하면 부분 목록을 저장하지 않고 `502`를 반환한다.
 
 ## 메시지 전송
 
